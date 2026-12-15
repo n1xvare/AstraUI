@@ -70,25 +70,26 @@ fit()
 local window=panel(root,"Window",3,16,404,361,rgb(19,20,26),16)
 local photo=surface("ImageLabel",window,"Forest",0,0,404,361)
 photo.ScaleType=Enum.ScaleType.Crop
-photo.ImageTransparency=.32
+photo.ImageTransparency=.06
 make("UICorner",photo,{CornerRadius=UDim.new(0,16)})
-local shade=panel(window,"Shade",0,0,404,361,rgb(15,15,20),16)
+local shade=panel(window,"Shade",0,0,404,361,rgb(18,17,22),16)
 make("UIGradient",shade,{Rotation=90,Transparency=NumberSequence.new({
-    NumberSequenceKeypoint.new(0,.54),NumberSequenceKeypoint.new(.44,.6),
+    NumberSequenceKeypoint.new(0,.53),NumberSequenceKeypoint.new(.36,.58),
+    NumberSequenceKeypoint.new(.59,.36),
     NumberSequenceKeypoint.new(.83,.18),NumberSequenceKeypoint.new(1,.04)})})
 make("UIStroke",window,{Color=rgb(133,156,201),Thickness=1,Transparency=.8})
 local function loadForest()
     local register=getcustomasset or getsynasset
     if type(register)~="function" or type(writefile)~="function" then return end
-    local path="Exora_forest_v1.png"
+    local path="Exora_pines_v2.png"
     local cached=type(isfile)=="function" and isfile(path)
     if cached and type(readfile)=="function" then
         local ok,bytes=pcall(readfile,path)
-        cached=ok and #bytes==2117143
+        cached=ok and #bytes==2112672
     end
     if not cached then
-        local bytes=game:HttpGet("https://raw.githubusercontent.com/n1xvare/AstraUI/main/assets/exora-forest.png")
-        assert(#bytes==2117143 and bytes:sub(1,8)=="\137PNG\r\n\26\n","Forest download incomplete")
+        local bytes=game:HttpGet("https://raw.githubusercontent.com/n1xvare/AstraUI/main/assets/exora-pines.png")
+        assert(#bytes==2112672 and bytes:sub(1,8)=="\137PNG\r\n\26\n","Forest download incomplete")
         writefile(path,bytes)
     end
     if not dead then photo.Image=register(path) end
@@ -102,11 +103,11 @@ local title=label(root,"",55,43,300,26,17,white,true)
 title.RichText=true
 title.Text='Project <font color="#83A8EC">Exora</font>'
 label(root,"Script",55,70,300,16,11,grey,false).Name="Subtitle"
-local card=panel(root,"Authentication",59,110,290,165,rgb(13,14,19),14)
-card.BackgroundTransparency=.16
-make("UIStroke",card,{Thickness=1,Color=rgb(209,220,255),Transparency=.91})
-local bar=panel(card,"Header",1,1,288,40,rgb(255,255,255),12)
-bar.BackgroundTransparency=.96
+local card=panel(root,"Authentication",55,109,300,174,rgb(10,10,15),14)
+card.BackgroundTransparency=.65
+make("UIStroke",card,{Thickness=1,Color=rgb(209,220,255),Transparency=.949})
+local bar=panel(card,"Header",1,1,298,42,rgb(255,255,255),12)
+bar.BackgroundTransparency=.969
 local function segment(container,x,y,w,h,angle,c)
     local f=panel(container,"Line",x,y,w,h,c,1)
     f.Rotation=angle
@@ -119,11 +120,11 @@ local function key(container,x,y,c)
     segment(icon,1,10,4,2,45,c)
     segment(icon,4,8,3,2,45,c)
 end
-key(card,17,14,blue)
-label(card,"Authentication",35,10,147,21,11,white,true).TextXAlignment=Enum.TextXAlignment.Left
+key(card,18,15,blue)
+label(card,"Authentication",38,11,147,21,11,white,true).TextXAlignment=Enum.TextXAlignment.Left
 local green=rgb(116,224,143)
-local badge=panel(card,"Badge",215,12,61,17,rgb(38,105,54),9)
-badge.BackgroundTransparency=.57
+local badge=panel(card,"Badge",223,13,61,17,rgb(38,105,54),9)
+badge.BackgroundTransparency=.63
 local shield=panel(badge,"Shield",8,3,11,12)
 segment(shield,0,1,6,2,-20,green)
 segment(shield,5,1,6,2,20,green)
@@ -132,17 +133,37 @@ segment(shield,9,2,2,6,0,green)
 segment(shield,0,8,7,2,37,green)
 segment(shield,4,8,7,2,-37,green)
 label(badge,"Secure",20,0,37,17,9,green,true)
-key(card,19,52,grey)
-label(card,"License Key",36,49,140,19,10,grey,false).TextXAlignment=Enum.TextXAlignment.Left
-local well=panel(card,"Well",14,69,262,39,rgb(23,34,48),7)
-well.BackgroundTransparency=.14
-make("UIStroke",well,{Color=blue,Transparency=.9})
-local submit=panel(card,"Submit",19,121,253,33,rgb(46,58,91),16)
-submit.BackgroundTransparency=.19
-make("UIStroke",submit,{Color=blue,Transparency=.84})
-label(submit,"Authenticate",0,0,253,33,11,rgb(206,217,243),true)
+key(card,21,56,grey)
+label(card,"License Key",40,53,140,19,10,grey,false).TextXAlignment=Enum.TextXAlignment.Left
+-- Layered translucent edges let the trees remain visible through the field.
+for i=6,0,-1 do
+    local edge=i*2
+    local mist=panel(card,"Mist",17-edge,75-i,266+2*edge,38+2*i,rgb(29,53,76),9+i)
+    mist.BackgroundTransparency=.927
+    make("UIGradient",mist,{Transparency=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,.18),NumberSequenceKeypoint.new(.38,.58),
+        NumberSequenceKeypoint.new(.65,.59),NumberSequenceKeypoint.new(1,.2)})})
+end
+local submit=panel(card,"Submit",22,127,256,34,rgb(54,68,108),17)
+submit.BackgroundTransparency=.5
+make("UIStroke",submit,{Color=blue,Transparency=.91})
+local rng=Random.new(819)
+for i=1,68 do
+    local x=i<=49 and rng:NextInteger(46,145) or rng:NextInteger(15,285)
+    local y=rng:NextInteger(116,155)
+    if x<115 or x>185 or y<137 then
+        local d=i%5==0 and 2 or 1
+        local dust=panel(card,"Dust",x,y,d,d,rgb(163,194,249),1)
+        local opacity=rng:NextNumber(.64,.91)
+        dust.BackgroundTransparency=opacity
+        Tween:Create(dust,TweenInfo.new(rng:NextNumber(1.6,3.8),Enum.EasingStyle.Sine,
+            Enum.EasingDirection.InOut,-1,true),{
+            Position=px(x+2,y-rng:NextInteger(3,8)),BackgroundTransparency=.97}):Play()
+    end
+end
+label(submit,"Authenticate",0,0,256,34,11,rgb(188,198,219),true)
 
-local input=surface("TextBox",root,"LicenseKey",73,179,262,39)
+local input=surface("TextBox",root,"LicenseKey",72,184,266,38)
 input.Text=""
 input.ClearTextOnFocus=false
 input.TextSize=14
@@ -152,15 +173,15 @@ input.MultiLine=false
 input.ClipsDescendants=true
 make("UICorner",input,{CornerRadius=UDim.new(0,8)})
 local border=make("UIStroke",input,{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=blue,Transparency=1})
-local mask=label(root,"",81,179,246,38,14,white,false)
+local mask=label(root,"",82,184,246,38,14,white,false)
 mask.TextXAlignment=Enum.TextXAlignment.Left
 mask.TextTruncate=Enum.TextTruncate.AtEnd
-local button=surface("TextButton",root,"Authenticate",78,231,253,33)
+local button=surface("TextButton",root,"Authenticate",77,236,256,34)
 button.Text=""
 button.AutoButtonColor=false
 button.BackgroundColor3=rgb(117,149,235)
 make("UICorner",button,{CornerRadius=UDim.new(0,16)})
-local notice=label(root,"",31,281,348,23,11,grey,false)
+local notice=label(root,"",31,288,348,23,11,grey,false)
 local focused=false
 local function showMask()
     local n=math.min(24,utf8.len(input.Text) or 0)
