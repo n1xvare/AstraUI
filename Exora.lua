@@ -20,12 +20,25 @@ local function panel(parent,name,x,y,w,h,color,r)
     if r then make("UICorner",f,{CornerRadius=UDim.new(0,r)}) end
     return f
 end
-local function label(parent,str,x,y,w,h,size,c,bold)
+-- The loader uses compact title metrics and medium weight at small sizes.
+-- Both families ship with Roblox, so the first frame needs no font download.
+local arimo=Font.fromEnum(Enum.Font.Arimo).Family
+local face={
+    heading=Font.new(arimo,Enum.FontWeight.Bold),
+    subheading=Font.new(arimo,Enum.FontWeight.SemiBold),
+    body=Font.new(arimo,Enum.FontWeight.Regular),
+    medium=Font.new(Font.fromEnum(Enum.Font.Roboto).Family,Enum.FontWeight.Medium),
+}
+local function label(parent,str,x,y,w,h,size,c,style)
     local l=surface("TextLabel",parent,"Caption",x,y,w,h)
     l.Text=str
     l.TextColor3=c
     l.TextSize=size
-    l.Font=bold and Enum.Font.GothamBold or Enum.Font.Roboto
+    if typeof(style)=="Font" then
+        l.FontFace=style
+    else
+        l.Font=style and Enum.Font.GothamBold or Enum.Font.Roboto
+    end
     return l
 end
 local function fade(obj,alpha)
@@ -182,11 +195,10 @@ task.spawn(function()
     if not ok then warn("[Exora] "..tostring(err)) end
 end)
 local white,blue,grey=rgb(244,245,250),rgb(130,168,236),rgb(187,192,204)
-local title=label(login,"",55,43,300,26,19,white,true)
-title.TextStrokeTransparency=.82
+local title=label(login,"",55,43,300,26,18.5,white,face.heading)
 title.RichText=true
 title.Text='Project <font color="#748CCB">Exora</font>'
-label(login,"Script",55,70,300,16,11,grey,false).Name="Subtitle"
+label(login,"Script",55,69,300,16,11,rgb(202,201,207),face.body).Name="Subtitle"
 local card=panel(login,"Authentication",60,110,290,160,rgb(10,10,15),14)
 card.BackgroundTransparency=.65
 make("UIStroke",card,{Thickness=1,Color=rgb(209,220,255),Transparency=.949})
@@ -207,7 +219,7 @@ local function key(container,x,y,c)
     segment(icon,4,8,3,2,45,c)
 end
 key(card,17,14,blue)
-label(card,"Authentication",36,10,145,21,11,white,true).TextXAlignment=Enum.TextXAlignment.Left
+label(card,"Authentication",36,10,145,21,11,rgb(230,230,236),face.subheading).TextXAlignment=Enum.TextXAlignment.Left
 local green=rgb(116,224,143)
 local badge=panel(card,"Badge",216,12,60,17,rgb(38,105,54),9)
 badge.BackgroundTransparency=.63
@@ -218,9 +230,9 @@ segment(shield,0,2,2,6,0,green)
 segment(shield,9,2,2,6,0,green)
 segment(shield,0,8,7,2,37,green)
 segment(shield,4,8,7,2,-37,green)
-label(badge,"Secure",20,0,37,17,9,green,true)
+label(badge,"Secure",20,0,37,17,8.5,green,face.medium)
 key(card,21,55,grey)
-label(card,"License Key",40,51,140,19,10,grey,false).TextXAlignment=Enum.TextXAlignment.Left
+label(card,"License Key",40,50,140,19,8.7,grey,face.medium).TextXAlignment=Enum.TextXAlignment.Left
 -- Layered translucent edges let the trees remain visible through the field.
 for i=6,0,-1 do
     local edge=i*2
@@ -306,7 +318,7 @@ mask.TextXAlignment=Enum.TextXAlignment.Left
 mask.TextTruncate=Enum.TextTruncate.AtEnd
 local button=surface("TextButton",login,"Authenticate",78,230,254,33)
 button.Text="Authenticate"
-button.Font=Enum.Font.Roboto
+button.FontFace=face.medium
 button.TextSize=11
 button.TextColor3=rgb(232,237,249)
 button.AutoButtonColor=false
@@ -318,7 +330,7 @@ local stripe=panel(notice,"Stripe",0,4,3,26,green,2)
 local statusDot=panel(notice,"Result",13,11,12,12,green,6)
 segment(statusDot,2,6,4,2,45,rgb(21,75,40))
 segment(statusDot,4,5,7,2,-44,rgb(21,75,40))
-local noticeLabel=label(notice,"",32,0,217,34,9,white,false)
+local noticeLabel=label(notice,"",32,0,217,34,9,white,face.medium)
 noticeLabel.TextXAlignment=Enum.TextXAlignment.Left
 local function action(parent,name,x,y,w,h,caption,color)
     local b=surface("TextButton",parent,name,x,y,w,h)
@@ -351,8 +363,8 @@ local sweep=make("UIGradient",stroke,{Color=ColorSequence.new({
     ColorSequenceKeypoint.new(.54,rgb(52,71,111)),
     ColorSequenceKeypoint.new(1,rgb(132,173,255))})})
 local spin=Tween:Create(sweep,TweenInfo.new(.89,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Rotation=360})
-local message=label(loading,"",0,0,192,21,10,rgb(210,210,218),false)
-message.Position=dim(.5,-96,.5,29)
+local message=label(loading,"",0,0,192,20,10,rgb(208,207,216),face.medium)
+message.Position=dim(.5,-96,.5,30)
 local function delay(seconds)
     task.wait(seconds)
     return not dead and gui.Parent~=nil
@@ -405,15 +417,15 @@ local function sequence(steps,finish)
     end
     finish()
 end
-local title2=label(products,"",0,22,480,28,17,white,true)
+local title2=label(products,"",0,22,480,28,17,white,face.heading)
 title2.RichText=true
 title2.Text=title.Text
-local subtitle=label(products,"Select a product to get started",0,48,480,16,11,grey,false)
+local subtitle=label(products,"Select a product to get started",0,48,480,16,10.4,rgb(188,186,194),face.body)
 local catalog=panel(products,"Catalog",10,82,460,230,rgb(18,18,23),12)
 rim(catalog,white,.95)
 local catalogBar=panel(catalog,"Bar",0,0,460,36,rgb(24,24,30),9)
 make("UIGradient",catalogBar,{Color=ColorSequence.new(rgb(254,254,255),rgb(228,228,239))})
-label(catalogBar,"Products",32,0,120,36,10,white,true).TextXAlignment=Enum.TextXAlignment.Left
+label(catalogBar,"Products",32,0,120,36,10,rgb(228,227,235),face.subheading).TextXAlignment=Enum.TextXAlignment.Left
 local gamepad=panel(catalogBar,"Gamepad",13,14,12,7,blue,3)
 segment(gamepad,2,3,4,1,0,bg)
 segment(gamepad,3,2,1,3,0,bg)
@@ -421,7 +433,7 @@ panel(gamepad,"Dot",8,2,2,2,bg,1)
 segment(gamepad,0,4,3,5,16,blue)
 segment(gamepad,9,4,3,5,-16,blue)
 panel(catalogBar,"Status",398,11,50,14,rgb(32,40,62),7)
-label(catalogBar,"1 available",398,11,50,14,8,blue,false)
+label(catalogBar,"1 available",398,11,50,14,8,blue,face.medium)
 local covers={}
 local function cover(parent,index,x,y,w,h,r)
     local image=surface("ImageLabel",parent,"Cover",x,y,w,h)
@@ -489,9 +501,9 @@ for i,name in ipairs({"Roblox","Rust","Fortnite"}) do
     end
     local tint=panel(img,"Tint",0,0,100,132,rgb(6,6,11),6)
     tint.BackgroundTransparency=i==1 and .91 or .31
-    label(tile,name,4,134,95,18,10,i==1 and white or grey,true).TextXAlignment=Enum.TextXAlignment.Left
+    label(tile,name,4,134,95,18,10,i==1 and white or grey,i==1 and face.subheading or face.body).TextXAlignment=Enum.TextXAlignment.Left
     local tag=panel(tile,"Tag",3,154,i==1 and 61 or 42,16,i==1 and rgb(28,34,52) or rgb(24,24,30),6)
-    label(tag,i==1 and "Demo" or "Locked",0,0,i==1 and 61 or 42,16,9,i==1 and blue or grey,false)
+    label(tag,i==1 and "Demo" or "Locked",0,0,i==1 and 61 or 42,16,9,i==1 and blue or grey,face.medium)
     if i==1 then
         roblox=action(tile,"SelectRoblox",0,0,100,171,"")
         local play=label(img,"▶",30,43,40,46,16,white,true)
@@ -515,15 +527,17 @@ for i,name in ipairs({"Roblox","Rust","Fortnite"}) do
 end
 local back=action(details,"Back",8,9,64,30,"‹  Back")
 back.TextColor3=grey
+back.FontFace=face.medium
+back.TextSize=10
 local identity=panel(details,"Identity",0,0,480,132)
 local avatar=cover(identity,1,216,24,48,48,24)
 rim(avatar,blue,.37)
 local logo=label(avatar,"ROBLOX",0,3,48,13,9,white,true)
 logo.Rotation=5
 logo.TextStrokeTransparency=.5
-label(identity,"Roblox",0,83,480,24,17,white,true)
+label(identity,"Roblox",0,83,480,24,17,white,face.heading)
 panel(identity,"Access",212,109,56,15,rgb(25,30,45),6)
-label(identity,"Demo",0,109,480,15,9,blue,false)
+label(identity,"Demo",0,109,480,15,8,blue,face.medium)
 local stats={}
 local function stat(x,name,value,c)
     local item=panel(details,name,x,140,156,58,rgb(15,15,19),6)
@@ -537,13 +551,13 @@ local function stat(x,name,value,c)
         segment(cal,2,-2,1,4,0,grey)
         segment(cal,7,-2,1,4,0,grey)
     end
-    label(item,name,name=="Last Launch" and 28 or 12,5,126,22,11,grey,true).TextXAlignment=Enum.TextXAlignment.Left
-    local l=label(item,value,12,27,140,22,10,c,true)
+    label(item,name,name=="Last Launch" and 28 or 12,5,126,22,11,rgb(207,206,214),face.subheading).TextXAlignment=Enum.TextXAlignment.Left
+    local l=label(item,value,10,25,140,22,10,c,face.medium)
     l.TextXAlignment=Enum.TextXAlignment.Left
     return l
 end
-stat(44,"▶  Status","Ready",green)
-local last=stat(289,"Last Launch","—",blue)
+stat(41,"▶  Status","Ready",green)
+local last=stat(309,"Last Launch","—",blue)
 last.TextColor3=grey
 local launchGlow=bloom(details,122,230,236,26)
 local launch=action(details,"Launch",122,230,236,26,"▶   Launch",rgb(83,120,199))
@@ -556,7 +570,7 @@ end
 launch.MouseEnter:Connect(function() lightLaunch(true) end)
 launch.MouseLeave:Connect(function() lightLaunch(false) end)
 launch.TextSize=10
-launch.Font=Enum.Font.Roboto
+launch.FontFace=face.medium
 local accum=0
 local run=game:GetService("RunService")
 connect(run.RenderStepped,function(dt)
@@ -766,7 +780,7 @@ local function startLaunch()
     busy=true
     local now=DateTime.now():ToLocalTime()
     last.Text=string.format("%02d.%02d.%04d",now.Day,now.Month,now.Year)
-    sequence({{"Preparing interface...",1.2},{"Waiting for game to load...",1.45},{"Processing...",1.24}},function()
+    sequence({{"Preparing Interface...",1.2},{"Waiting for Game to Load...",1.45},{"Processing...",1.24}},function()
         switch(menu)
         busy=false
     end)
@@ -785,7 +799,7 @@ input:GetPropertyChangedSignal("Text"):Connect(function()
     notice.Visible=false
     showMask()
     illuminate(halo,input.Text~="" and .77 or .05)
-    fade(button,input.Text~="" and .39 or 1)
+    fade(button,input.Text~="" and .61 or 1)
 end)
 input.Focused:Connect(function()
     focused=true
@@ -811,8 +825,8 @@ local function submitDemo()
     fade(button,1)
     if not delay(1.12) then return end
 
-    sequence({{"Connecting to server...",1.45},{"Checking credentials...",1.44},
-        {"Authentication complete",.62},{"",.35}},showProducts)
+    sequence({{"Connecting To Server...",1.45},{"Checking Credentials...",1.44},
+        {"Authentication Complete",.62},{"",.35}},showProducts)
 end
 input.FocusLost:Connect(function(enter)
     focused=false
@@ -823,12 +837,12 @@ end)
 button.MouseEnter:Connect(function()
     authDust.active=true
     illuminate(halo,1.32)
-    fade(button,.21)
+    fade(button,.56)
 end)
 button.MouseLeave:Connect(function()
     authDust.active=false
     illuminate(halo,input.Text~="" and .77 or .05)
-    fade(button,input.Text~="" and .39 or 1)
+    fade(button,input.Text~="" and .61 or 1)
 end)
 button.Activated:Connect(submitDemo)
 local function draggable(parent,x,w,h)
