@@ -4,7 +4,7 @@ local Tween = game:GetService("TweenService")
 local JSON = game:GetService("HttpService")
 local rgb, px, dim = Color3.fromRGB, UDim2.fromOffset, UDim2.new
 local ink, muted = rgb(241,241,243), rgb(171,173,184)
-local base, rail, card, field = rgb(10,9,16), rgb(16,14,24), rgb(12,11,19), rgb(37,34,49)
+local base, rail, card, field = rgb(10,9,16), rgb(16,14,24), rgb(7,6,14), rgb(37,34,49)
 local edge, dark = rgb(61,57,75), rgb(15,16,19)
 local bold = Enum.Font.GothamBold
 local function make(class,parent,props)
@@ -73,9 +73,9 @@ local function lower(str)
         return utf8.char(utf8.codepoint(c)+32)
     end):gsub("Ё","ё")
 end
-local Astra={Version="2.0"}
+local Astra={Version="2.1"}
 -- Artwork is optional. Only the two versioned PNGs are fetched.
-local assets={silk="silk-v1.png",lake="lake-v1.png"}
+local assets={silk="silk-v2.png",lake="lake-v1.png"}
 local function fetchAsset(name)
     local file=assets[name]
     local register=getcustomasset or getsynasset
@@ -108,7 +108,7 @@ function Astra.new(opts)
     local win={Controls={},Gui=gui}
     local tabs,paint,connections={},{},{}
     local active,capture,drag,dead,blur
-    local accent=opts.Accent or rgb(164,116,255)
+    local accent=opts.Accent or rgb(117,54,255)
     local hotkey=opts.Key or Enum.KeyCode.RightShift
     local function watch(signal,fn)
         table.insert(connections,signal:Connect(fn))
@@ -135,14 +135,14 @@ function Astra.new(opts)
     end
 
     function win:OnAccent(fn) tint(fn) end
-    local root=box(gui,dim(.5,0,.5,0),px(824,562),base,14)
+    local root=box(gui,dim(.5,0,.5,0),px(980,664),base,7)
     root.AnchorPoint=Vector2.new(.5,.5)
     root.Active=true
     root.Name="Menu"
     win.Menu=root
     local scale=make("UIScale",root)
     outline(root,rgb(64,65,72))
-    local width,height,compact=962,546,false
+    local width,height,compact=980,664,false
     function win:Artwork(parent,name,radius)
         local photo=round(make("ImageLabel",parent,{Name=name,Size=dim(1,0,1,0),
             Image="",ScaleType=Enum.ScaleType.Crop}),radius or 10)
@@ -158,13 +158,13 @@ function Astra.new(opts)
         return photo
     end
     local underlay=make("UIGradient",root,{Rotation=36})
-    local silk=win:Artwork(root,"silk",14)
+    local silk=win:Artwork(root,"silk",7)
     silk.ScaleType=Enum.ScaleType.Stretch
-    silk.ImageTransparency=.16
-    local sheen=make("UIGradient",silk,{Rotation=24})
-    local wave=Tween:Create(sheen,TweenInfo.new(7,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),
-        {Offset=Vector2.new(.46,.06)})
-    sheen.Offset=Vector2.new(-.46,-.06)
+    silk.ImageTransparency=.06
+    local sheen=make("UIGradient",silk,{Rotation=-52})
+    local wave=Tween:Create(sheen,TweenInfo.new(4.8,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),
+        {Offset=Vector2.new(.22,-.21)})
+    sheen.Offset=Vector2.new(-.22,.21)
     local moving=true
     local function syncMotion()
         if root.Visible and moving and silk.Visible then wave:Play() else wave:Pause() end
@@ -186,10 +186,11 @@ function Astra.new(opts)
         local h,s,v=c:ToHSV()
         local secondary=Color3.fromHSV((h+.093)%1,s,v)
         sheen.Color=ColorSequence.new({
-            ColorSequenceKeypoint.new(0,Color3.fromHSV((h-.07)%1,s,v)),
-            ColorSequenceKeypoint.new(.4,c:Lerp(ink,.32)),
-            ColorSequenceKeypoint.new(.7,secondary),
-            ColorSequenceKeypoint.new(1,c)})
+            ColorSequenceKeypoint.new(0,Color3.fromHSV((h-.055)%1,s,v)),
+            ColorSequenceKeypoint.new(.24,c:Lerp(ink,.17)),
+            ColorSequenceKeypoint.new(.52,c),
+            ColorSequenceKeypoint.new(.74,secondary:Lerp(ink,.14)),
+            ColorSequenceKeypoint.new(1,secondary)})
     end)
     watch(root:GetPropertyChangedSignal("Visible"),syncMotion)
     syncMotion()
@@ -208,51 +209,71 @@ function Astra.new(opts)
     watch(root:GetPropertyChangedSignal("Visible"),function()
         if blur then blur.Enabled=root.Visible end
     end)
-    local top=box(root,px(0,0),dim(1,0,0,60),base,13)
-    top.BackgroundTransparency=.37
-    local side=box(root,px(0,61),px(160,400),base)
-    side.BackgroundTransparency=.32
-    box(side,px(159,0),dim(0,1,1,0),ink).BackgroundTransparency=.91
-    label(side,"МЕНЮ",px(20,12),px(108,24),11,muted,true)
-    local quick=make("Frame",side,{Position=dim(0,0,1,-94),Size=px(158,94)})
-    label(quick,"АКЦЕНТ",px(20,0),px(106,25),11,muted,true)
-    for i,c in ipairs({rgb(164,116,255),rgb(70,191,255),rgb(252,104,141),rgb(255,142,74)}) do
-        local swatch=button(quick,"",px(20+(i-1)*33,36),px(20,20),c,function()
-            if win.AccentControl then win.AccentControl:Set(c) else win:SetAccent(c) end
-        end)
+    local top=box(root,px(0,0),dim(1,0,0,48),base,6)
+    top.BackgroundTransparency=.42
+    local side=box(root,px(0,48),px(176,616),base,6)
+    side.BackgroundTransparency=.27
+    local quick=make("Frame",side,{Position=dim(0,0,1,-70),Size=px(176,70)})
+    line(quick,14,0,148,1,ink).BackgroundTransparency=.89
+    local function openTheme()
+        if win.ThemePage then win.ThemePage:Select() else win:Silk(1) end
+    end
+    local first=button(quick,"",px(22,22),px(24,24),accent,openTheme)
+    local second=button(quick,"",px(76,22),px(24,24),accent,openTheme)
+    for _,swatch in ipairs({first,second}) do
         swatch:FindFirstChild("UICorner").CornerRadius=UDim.new(1,0)
-        local ring=outline(swatch)
-        ring.Thickness=2
-        tint(function(v) ring.Color=v:ToHex()==c:ToHex() and ink or base end)
+        local glow=outline(swatch)
+        glow.Thickness=5
+        glow.Transparency=.86
+        tint(function(c)
+            local h,s,v=c:ToHSV()
+            local color=swatch==first and Color3.fromHSV((h-.055)%1,s,v) or Color3.fromHSV((h+.093)%1,s,v)
+            swatch.BackgroundColor3=color
+            glow.Color=color
+        end)
     end
-    local divider=box(top,px(0,60),dim(1,0,0,1),edge)
-    local brand=make("Frame",top,{Size=px(150,60)})
+    local reset=button(quick,"↻",px(121,16),px(36,36),base,function()
+        local c=opts.Accent or rgb(117,54,255)
+        if win.AccentControl then win.AccentControl:Set(c) else win:SetAccent(c) end
+    end)
+    reset.BackgroundTransparency=1
+    reset.TextSize=22
+    local brand=make("Frame",top,{Size=px(130,48)})
     local function symbol(on,x,y)
-        for i=0,2 do
-            local bar=box(on,px(x+i*8,y+4*math.abs(i-1)),px(5,22-8*math.abs(i-1)),accent,2)
-            bar.Rotation=24
-            tint(function(c) bar.BackgroundColor3=c end)
-        end
+        local left=line(on,x+5,y,6,23,accent)
+        local right=line(on,x+15,y,6,23,accent)
+        left.Rotation=26
+        right.Rotation=-26
+        local cross=line(on,x+8,y+15,10,4,ink)
+        cross.Rotation=-16
+        tint(function(c)
+            local h,s,v=c:ToHSV()
+            left.BackgroundColor3=c
+            right.BackgroundColor3=Color3.fromHSV((h+.085)%1,s,v)
+            cross.BackgroundColor3=c:Lerp(ink,.35)
+        end)
     end
-    symbol(brand,24,19)
-    label(brand,opts.Title or "Astra",px(58,0),px(88,60),21,ink,true)
-    local nav=scrolling(root,px(8,102),px(146,230))
-    divider.BackgroundTransparency=.45
-    nav.ScrollBarThickness=0
-    local search=input(top,"Поиск",px(15,15),px(133,30))
-    search.BackgroundTransparency=.27
+    symbol(brand,15,12)
+    label(brand,opts.Title or "Astra",px(51,0),px(78,48),18,ink,true)
+    local nav=scrolling(root,px(9,61),px(160,410))
+    local sections={}
+    function win:Category(name)
+        local item=label(nav,name,px(8,0),px(145,29),12,muted,true)
+        table.insert(sections,{before=#tabs,label=item})
+    end
+    local search=input(top,"Поиск",px(12,9),px(151,30))
+    search.BackgroundTransparency=1
     search.TextXAlignment=Enum.TextXAlignment.Left
-    search.BackgroundColor3=rail
     make("UIPadding",search,{PaddingLeft=UDim.new(0,32),PaddingRight=UDim.new(0,6)})
-    local lens=box(top,px(26,24),px(10,10),rail,5)
-    outline(lens,muted)
-    local handle=box(top,px(33,34),px(6,1),muted)
+    local lens=box(top,px(20,17),px(11,11),rail,6)
+    lens.BackgroundTransparency=1
+    outline(lens,muted).Thickness=1.6
+    local handle=box(top,px(28,27),px(7,2),muted)
     handle.Rotation=45
-    local border=outline(search)
-    search.Focused:Connect(function() border.Color=accent end)
-    search.FocusLost:Connect(function() border.Color=edge end)
+    search.Focused:Connect(function() animate(search,{BackgroundTransparency=.47}) end)
+    search.FocusLost:Connect(function() animate(search,{BackgroundTransparency=1}) end)
     local badge=button(gui,"",dim(0,12,.5,-21),px(42,42),base,function() win:Toggle() end)
-    symbol(badge,10,10)
+    symbol(badge,8,9)
     outline(badge)
     badge.Visible=false
     local function cancel()
@@ -266,53 +287,52 @@ function Astra.new(opts)
         local focused=UIS:GetFocusedTextBox()
         if focused and focused:IsDescendantOf(root) then focused:ReleaseFocus() end
     end
-    local mini=button(top,"",dim(1,-88,0,13),px(34,34),base,function() win:Toggle() end)
+    local mini=button(top,"",dim(1,-78,0,7),px(34,34),base,function() win:Toggle() end)
     line(mini,11,17,12,2,muted)
     mini.BackgroundTransparency=1
-    local close=button(top,"",dim(1,-50,0,13),px(34,34),base,function() win:Destroy() end)
+    local close=button(top,"",dim(1,-42,0,7),px(34,34),base,function() win:Destroy() end)
     close.BackgroundTransparency=1
     for _,a in ipairs({45,-45}) do line(close,10,16,14,2,muted).Rotation=a end
-    local foot=box(root,dim(0,0,1,-40),dim(1,0,0,40),base,12)
-    foot.BackgroundTransparency=.25
-    box(foot,px(0,0),dim(1,0,0,1),edge)
-    local led=box(foot,px(22,17),px(7,7),accent,4)
-    tint(function(c) led.BackgroundColor3=c end)
-    local status=label(foot,opts.Status or "Astra UI  "..Astra.Version,px(39,0),dim(1,-245,1,0),13,muted)
-    local fullStatus,shortStatus=status.Text,status.Text
-    function win:Status(text,short)
-        fullStatus,shortStatus=text,short or text
-        status.Text=compact and shortStatus or fullStatus
-    end
-    local keyLabel=label(foot,hotkey.Name,dim(1,-183,0,10),px(84,21),12,ink,true)
-    keyLabel.TextXAlignment=Enum.TextXAlignment.Center
-    round(keyLabel,4)
-    outline(keyLabel)
-    label(foot,"Свернуть",dim(1,-87,0,0),px(80,40),13,muted)
+    local status=label(side,"",px(19,0),px(140,32),13,muted)
+    local hint=label(side,hotkey.Name.."   ·   Меню",dim(0,18,1,-106),px(151,30),13,muted)
+    function win:Status(text,short) status.Text=short or text end
+    local zoom=opts.Zoom or 1
     local function fit()
         local v=gui.AbsoluteSize
         if v.X<1 or v.Y<1 then return end
         compact=v.X<790 and v.Y>v.X*.8
-        width=if compact then 422 else 962
-        scale.Scale=math.min(1,(v.X-12)/width,math.max(.85,(v.Y-12)/546))
-        scale.Scale=math.max(.1,math.min(scale.Scale,(v.Y-12)/300))
-        height=math.clamp(math.floor((v.Y-12)/scale.Scale),300,compact and 900 or 546)
+        width=if compact then 422 else 980
+        local preferred=math.clamp(v.X/2200,.70,1)*zoom
+        local cap=compact and 1 or preferred
+        scale.Scale=math.max(.1,math.min(cap,(v.X-16)/width,math.max(.62,(v.Y-22)/664),(v.Y-12)/330))
+        height=math.clamp(math.floor((v.Y-12)/scale.Scale),330,compact and 900 or 664)
         root.Size=px(width,height)
         root.Position=dim(.5,0,.5,0)
-        divider.Position=px(0,compact and 116 or 60)
-        status.Text=compact and shortStatus or fullStatus
         side.Visible=not compact
-        quick.Visible=height>=422
-        brand.Position=if compact then px(0,0) else dim(.5,-64,0,0)
-        local searchX=if compact then 159 else 15
-        search.Position=px(searchX,15)
-        lens.Position=px(searchX+11,24)
-        handle.Position=px(searchX+18,34)
-        side.Size=px(160,height-101)
+        quick.Visible=height>=470 and win.ThemePage~=nil
+        hint.Visible=height>=510
+        status.Visible=height>=560
+        status.Position=dim(0,18,1,quick.Visible and -138 or -68)
+        hint.Position=dim(0,18,1,quick.Visible and -106 or -36)
+        brand.Position=if compact then px(0,0) else dim(.5,-55,0,0)
+        local searchX=compact and 146 or 12
+        search.Position=px(searchX,9)
+        lens.Position=px(searchX+8,17)
+        handle.Position=px(searchX+16,27)
+        side.Size=px(176,height-48)
         nav.ScrollingDirection=compact and Enum.ScrollingDirection.X or Enum.ScrollingDirection.Y
-        nav.Position=if compact then px(16,56) else px(9,102)
-        nav.Size=if compact then px(390,61) else px(146,height-150-(quick.Visible and 94 or 0))
+        nav.Position=if compact then px(16,48) else px(9,59)
+        nav.Size=if compact then px(390,61) else px(160,height-64-(quick.Visible and 70 or 0)-(hint.Visible and 36 or 0)-(status.Visible and 32 or 0))
         nav.CanvasPosition=Vector2.zero
         for _,t in ipairs(tabs) do t:Arrange() t:Layout() end
+    end
+    function win:Zoom(k)
+        zoom=math.clamp(k,.85,1.4)
+        fit()
+    end
+    function win:Palette(page)
+        self.ThemePage=page
+        fit()
     end
     watch(gui:GetPropertyChangedSignal("AbsoluteSize"),fit)
     fit()
@@ -337,11 +357,10 @@ function Astra.new(opts)
     end
     function win:Draggable(obj,start) draggable(obj,start) end
     draggable(brand,move)
-    local grip=make("Frame",top,{Position=px(156,0),Size=dim(1,-252,1,0)})
+    local grip=make("Frame",top,{Position=px(164,0),Size=dim(1,-255,1,0)})
     grip.Visible=not compact
     watch(gui:GetPropertyChangedSignal("AbsoluteSize"),function() grip.Visible=not compact end)
     draggable(grip,move)
-    draggable(foot,move)
     watch(UIS.InputChanged,function(i)
         if drag and (i==drag.input or (drag.input.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then drag.update(i.Position) end
     end)
@@ -407,12 +426,19 @@ function Astra.new(opts)
         local function stroke(x,y,w,h)
             table.insert(parts,box(icon,px(x,y),px(w,h),ink,1))
         end
-        if index%4==0 then
+        if index%6==0 then
             for _,x in ipairs({0,9}) do for _,y in ipairs({0,9}) do stroke(x,y,6,6) end end
-        elseif index%4==1 then
+        elseif index%6==1 then
             stroke(0,1,16,2) stroke(0,1,2,11) stroke(14,1,2,11)
             stroke(0,10,16,2) stroke(7,12,2,3) stroke(4,14,8,2)
-        elseif index%4==2 then
+        elseif index%6==2 then
+            stroke(1,2,15,2) stroke(1,3,2,10) stroke(14,3,2,10)
+            stroke(1,11,15,2) stroke(4,12,2,4) stroke(5,6,7,2)
+        elseif index%6==3 then
+            stroke(0,3,17,2) stroke(0,5,2,9) stroke(15,5,2,9) stroke(1,13,15,2)
+            for j=0,2 do stroke(4+j*4,6,2,2) end
+            stroke(5,10,7,1)
+        elseif index%6==4 then
             for j=0,2 do stroke(0,2+j*5,16,1) stroke(j==1 and 9 or 3,j*5,3,5) end
         else
             stroke(0,3,16,2) stroke(0,4,2,10) stroke(14,4,2,10)
@@ -420,23 +446,31 @@ function Astra.new(opts)
         end
         function tab:Arrange()
             local span=#tabs>=4 and 97 or 128
-            nav.CanvasSize=if compact then px(#tabs*span,0) else px(0,#tabs*46)
-            nav.ScrollBarThickness=(compact and #tabs>4 or not compact and #tabs*46>nav.Size.Y.Offset) and 2 or 0
-            b.Position=if compact then px(index*span,5) else px(0,index*46)
-            b.Size=if compact then px(span-3,48) else px(140,40)
-            caption.TextSize=compact and 12 or 14
+            local y=index*43
+            for n,section in ipairs(sections) do
+                section.label.Visible=not compact
+                section.label.Position=px(8,section.before*43+(n-1)*41+6)
+                if section.before<=index then y+=41 end
+            end
+            nav.CanvasSize=if compact then px(#tabs*span,0) else px(0,#tabs*43+#sections*41)
+            nav.ScrollBarThickness=(compact and #tabs>4 or not compact and #tabs*43+#sections*41>nav.Size.Y.Offset) and 2 or 0
+            b.Position=if compact then px(index*span,5) else px(0,y)
+            b.Size=if compact then px(span-3,48) else px(155,40)
+            caption.TextSize=compact and 12 or 15
+            caption.Font=Enum.Font.Gotham
             icon.Visible=not compact
             caption.Position=px(compact and 0 or 38,0)
             caption.Size=dim(1,compact and 0 or -40,1,0)
             caption.TextXAlignment=compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+            mark.Visible=compact and active==self
             mark.Position=if compact then px(14,46) else px(0,10)
             mark.Size=if compact then px(span-31,2) else px(3,20)
         end
         function tab:Style(c)
             local selected=active==self
-            mark.Visible=selected
+            mark.Visible=selected and compact
             mark.BackgroundColor3=c
-            animate(b,{BackgroundColor3=base:Lerp(c,.32),BackgroundTransparency=selected and .34 or 1})
+            animate(b,{BackgroundColor3=base:Lerp(c,.15),BackgroundTransparency=selected and .35 or 1})
             caption.TextColor3=selected and ink or muted
             for _,part in ipairs(parts) do part.BackgroundColor3=selected and c:Lerp(ink,.15) or muted end
         end
@@ -450,18 +484,18 @@ function Astra.new(opts)
             end
         end
         function tab:Layout()
-            local y=compact and 117 or 61
-            self.Page.Position=px(compact and 0 or 160,y)
-            self.Page.Size=px(compact and width or width-160,height-y-40)
+            local y=compact and 109 or 48
+            self.Page.Position=px(compact and 0 or 176,y)
+            self.Page.Size=px(compact and width or width-176,height-y)
             local q=active==self and lower(search.Text) or ""
-            local cursor={12,12}
+            local cursor={14,14}
             for _,g in ipairs(self.Groups) do
                 local column=compact and 1 or g.column
                 local all=q=="" or matches(g.title,q)
                 local h=g.header
                 local visible=0
-                for _,item in ipairs(g.rows) do
-                    local show=all or matches(item.text,q)
+                for rowIndex,item in ipairs(g.rows) do
+                    local show=(all or matches(item.text,q)) and (rowIndex==1 or not g.folded or q~="")
                     item.frame.Visible=show
                     if show then
                         item.frame.Position=px(0,h)
@@ -472,15 +506,15 @@ function Astra.new(opts)
                 end
                 g.frame.Visible=visible>0
                 if visible>0 then
-                    h+=g.pad
-                    g.frame.Position=px((compact and 20 or 13)+(column-1)*394,cursor[column])
+                    if not g.folded or q~="" then h+=g.pad end
+                    g.frame.Position=px((compact and 20 or 14)+(column-1)*394,cursor[column])
                     g.frame.Size=px(382,h)
                     cursor[column]+=h+9
                 end
             end
             local bottom=math.max(cursor[1],cursor[2])
             self.Page.CanvasSize=px(0,bottom)
-            empty.Visible=bottom==12 and q~=""
+            empty.Visible=bottom==14 and q~=""
         end
         function tab:Select()
             cancel()
@@ -491,7 +525,7 @@ function Astra.new(opts)
             self:Layout()
             for _,t in ipairs(tabs) do t:Style(accent) end
             nav.CanvasPosition=if compact then Vector2.new(math.max(0,b.Position.X.Offset+b.Size.X.Offset-390)*scale.Scale,0)
-                else Vector2.new(0,math.max(0,index*46+40-nav.Size.Y.Offset)*scale.Scale)
+                else Vector2.new(0,math.max(0,b.Position.Y.Offset+40-nav.Size.Y.Offset)*scale.Scale)
         end
         if not active then tab:Select() end
         local group
@@ -501,10 +535,10 @@ function Astra.new(opts)
                 rows={},header=text~="" and 46 or 0,pad=custom and 0 or 6}
             table.insert(tab.Groups,g)
             group=g
-            f.BackgroundTransparency=custom and .22 or .29
-            outline(f,ink).Transparency=.89
+            f.BackgroundTransparency=custom and .19 or .20
+            outline(f,ink).Transparency=.968
             if text~="" then
-                local titleLabel=label(f,text,px(18,0),px(344,46),16,ink,true)
+                local titleLabel=label(f,text,px(18,0),px(344,46),15,ink,true)
                 line(f,18,45,346,1,ink).BackgroundTransparency=.94
                 return titleLabel
             end
@@ -516,10 +550,10 @@ function Astra.new(opts)
             if not group then newGroup("") end
             local f=make("Frame",group.frame,{Size=px(382,h)})
             local rule=line(f,18,0,346,1,edge)
-            rule.BackgroundTransparency=.87
+            rule.BackgroundTransparency=.97
             table.insert(group.rows,{frame=f,text=lower(text),rule=rule})
             tab:Layout()
-            if w then return f,label(f,text,px(18,0),px(w,math.min(44,h)),14,ink) end
+            if w then return f,label(f,text,px(18,0),px(w,math.min(44,h)),15,ink) end
             return f
         end
         function tab:Panel(name,h,column)
@@ -539,7 +573,7 @@ function Astra.new(opts)
             local b=button(f,o.Label or "Запустить",px(216,8),px(148,32),field,function() fire(o.Callback) end)
             if o.Primary~=false then
                 tint(function(c) b.BackgroundColor3=c b.TextColor3=foreground(c) end)
-            else outline(b) end
+            else b.BackgroundTransparency=.5 outline(b).Transparency=.5 end
             return b
         end
         local function bind(kind,o,f,default,normalize,render)
@@ -569,13 +603,18 @@ function Astra.new(opts)
             local f,l=row(o.Name,h,290)
             if feature then
                 l.Font=bold
+                l.TextSize=16
                 l.Position=px(16,11)
                 l.Size=px(286,20)
-                label(f,o.Description,px(16,32),px(292,22),13,muted)
-                group=nil
+                label(f,o.Description,px(16,32),px(271,22),14,muted)
+                if o.Continue then
+                    group.pad=7
+                    group.title=lower(o.Name.." "..o.Description)
+                else group=nil end
             end
             local c
-            local track=box(f,px(332,h/2-9),px(34,18),edge,9)
+            local check=not feature and o.Switch~=true
+            local track=box(f,px(check and 348 or 332,h/2-9),px(check and 18 or 34,18),edge,check and 4 or 9)
             local shine=make("UIGradient",track)
             tint(function(v)
                 local hue,sat,val=v:ToHSV()
@@ -586,14 +625,41 @@ function Astra.new(opts)
             local glow=outline(track,accent)
             glow.Thickness=3
             local dot=box(track,px(3,3),px(12,12),ink,6)
+            local tick
+            if check then
+                dot.Visible=false
+                tick=make("Frame",track,{Size=px(18,18)})
+                line(tick,3,10,6,2,ink).Rotation=45
+                line(tick,6,8,10,2,ink).Rotation=-48
+            end
             local hit=button(f,"",px(0,0),px(382,h),card,function() c:Set(not c:Get()) end)
             hit.BackgroundTransparency=1
+            if feature and o.Continue then
+                local target=group
+                local toggle=button(f,"",px(290,17),px(34,34),base,function()
+                    tab:Collapse()
+                    target.folded=not target.folded
+                    tab:Layout()
+                end)
+                toggle.BackgroundTransparency=1
+                toggle.ZIndex=2
+                local arrow=make("Frame",toggle,{Size=px(16,16),Position=px(9,9)})
+                line(arrow,2,7,8,2,muted).Rotation=40
+                line(arrow,7,7,8,2,muted).Rotation=-40
+                toggle.Activated:Connect(function()
+                    animate(arrow,{Rotation=target.folded and -90 or 0})
+                end)
+            end
             c=bind("Toggle",o,f,o.Default or false,function(v) assert(type(v)=="boolean") return v end,function(v)
                 shine.Enabled=v
                 glow.Color=accent
                 glow.Transparency=v and .86 or 1
                 animate(track,{BackgroundColor3=v and rgb(255,255,255) or edge})
-                animate(dot,{Position=px(v and 19 or 3,3),BackgroundColor3=v and ink or muted})
+                if tick then
+                    tick.Visible=v
+                else
+                    animate(dot,{Position=px(v and 19 or 3,3),BackgroundColor3=v and ink or muted})
+                end
             end)
             tint(function() c:Refresh() end)
             return c
@@ -607,14 +673,20 @@ function Astra.new(opts)
             local lo,hi,step=o.Min or 0,o.Max or 100,o.Step or 1
             assert(hi>lo and step>0)
             local f=row(o.Name,44,174)
-            local edit=input(f,"",px(307,9),px(63,26))
-            edit.BackgroundTransparency=.76
-            edit.TextSize=13
+            local edit=input(f,"",px(306,6),px(64,22))
+            edit.BackgroundTransparency=1
+            edit.TextSize=15
             edit.Font=Enum.Font.Code
-            local hit=make("Frame",f,{Position=px(198,9),Size=px(100,26)})
-            local lane=box(hit,px(0,11),px(100,4),edge,2)
+            local hit=make("Frame",f,{Position=px(205,14),Size=px(155,26)})
+            local lane=box(hit,px(0,11),px(155,4),edge,2)
             local fill=box(lane,px(0,0),px(0,4),accent,2)
-            make("UIGradient",fill,{Transparency=NumberSequence.new(.38,0)})
+            local gradient=make("UIGradient",fill)
+            tint(function(v)
+                local hue,sat,val=v:ToHSV()
+                gradient.Color=ColorSequence.new({
+                    ColorSequenceKeypoint.new(0,Color3.fromHSV((hue-.055)%1,sat,val)),
+                    ColorSequenceKeypoint.new(1,Color3.fromHSV((hue+.093)%1,sat,val))})
+            end)
             local dot=box(lane,px(0,-3),px(10,10),ink,6)
             local c
             draggable(hit,function()
@@ -631,7 +703,7 @@ function Astra.new(opts)
                 edit.Text=string.format("%.7g",v)..(o.Suffix or "")
                 local t=(v-lo)/(hi-lo)
                 fill.Size=dim(t,0,1,0)
-                fill.BackgroundColor3=accent
+                fill.BackgroundColor3=rgb(255,255,255)
                 dot.Position=dim(t,-5,0,-3)
             end)
             edit.Focused:Connect(function() edit.Text=tostring(c:Get()) end)
@@ -671,7 +743,8 @@ function Astra.new(opts)
             local list=scrolling(f,px(18,46),px(346,h))
             list.CanvasSize=px(0,#o.Options*34)
             local b=button(f,"",px(174,7),px(190,30),field,expandable(f,list,h+54))
-            local caption=label(b,"",px(12,0),px(148,30),13,ink)
+            b.BackgroundTransparency=.83
+            local caption=label(b,"",px(12,0),px(148,30),14,ink)
             line(b,168,15,6,1,muted).Rotation=45
             line(b,172,15,6,1,muted).Rotation=-45
             local choices={}
@@ -701,6 +774,7 @@ function Astra.new(opts)
                 capture=c
                 b.Text="Клавиша или Esc"
             end)
+            b.BackgroundTransparency=.79
             c=bind("Key",o,f,o.Default or "F",function(v)
                 assert(type(v)=="string" and Enum.KeyCode[v] and v~=hotkey.Name and v~="Unknown" and v~="Escape")
                 return v
@@ -836,10 +910,15 @@ function Astra.new(opts)
 end
 -- Append after Astra.lua (without its return statement), or provide local Astra.
 local ui=Astra.new({Title="Astra",Id="Demo"})
+ui:Category("ИНТЕРФЕЙС")
 local main=ui:Tab("Виджеты")
 local editor=ui:Tab("Редактор")
+local notifications=ui:Tab("Уведомления")
+ui:Category("НАСТРОЙКИ")
+local keys=ui:Tab("Клавиши")
 local style=ui:Tab("Оформление")
 local settings=ui:Tab("Профили")
+ui:Palette(style)
 local px,dim,rgb=UDim2.fromOffset,UDim2.new,Color3.fromRGB
 local function rect(parent,x,y,w,h,color,r)
     local f=Instance.new("Frame")
@@ -892,7 +971,7 @@ local function hud(parent)
         for _,bar in ipairs(bars) do bar.BackgroundColor3=c end
     end)
     local fields={}
-    for i=1,3 do fields[i]=text(frame,0,0,68,34,"",rgb(248,248,250),13) end
+    for i=1,3 do fields[i]=text(frame,0,0,72,34,"",rgb(248,248,250),13) end
     return {frame=frame,scale=scale,fields=fields,bars=bars}
 end
 local preview=hud(scene)
@@ -910,13 +989,14 @@ local function refresh()
     local showBars=controls.bars:Get()
     local flags={controls.fps:Get(),controls.clock:Get(),controls.session:Get()}
     for _,item in ipairs({preview,overlay}) do
+        local gap=controls.gap:Get()
         local w=showBars and 32 or 6
         for _,bar in ipairs(item.bars) do bar.Visible=showBars end
         for i,field in ipairs(item.fields) do
             field.Visible=flags[i]
             if flags[i] then
                 field.Position=px(w,0)
-                w+=68
+                w+=72+gap
             end
         end
         item.frame.Size=px(w+6,34)
@@ -934,7 +1014,7 @@ local function refresh()
     ui:Status(enabled and "HUD появится после сворачивания меню" or "HUD выключен",
         enabled and "HUD включён" or "HUD выключен")
 end
-ui.AfterImport=refresh
+
 local function attach(item)
     ui:Draggable(item.frame,function(origin)
         local frame=item.frame
@@ -958,22 +1038,61 @@ local function attach(item)
 end
 attach(preview)
 attach(overlay)
-local enabled=main:Toggle({Name="Игровая панель",Description="Показывать HUD при свёрнутом меню",Id="enabled",Default=true,Callback=refresh})
-main:Section("Вид панели")
-main:Dropdown({Name="Расположение",Id="corner",Options=corners,Callback=refresh})
+local start=os.clock()
+local enabled=main:Toggle({Name="Панель HUD",Description="Показ в игре при свёрнутом меню",Continue=true,Id="enabled",Default=true,Callback=refresh})
+main:Dropdown({Name="Позиция",Id="corner",Options=corners,Callback=refresh})
 main:Slider({Name="Масштаб",Id="size",Min=75,Max=135,Default=100,Suffix="%",Callback=refresh})
-main:Slider({Name="Плотность фона",Id="opacity",Min=0,Max=100,Default=85,Suffix="%",Callback=refresh})
-main:Section("Управление")
-main:Keybind({Name="Переключить HUD",Id="key",Default="F",Action=function() enabled:Set(not enabled:Get()) end})
-main:Button({Name="Свободная позиция",Label="Открыть редактор",Callback=function() editor:Select() end})
-main:Toggle({Name="Частота кадров",Description="Средний FPS за интервал измерения",Column="right",Id="fps",Default=true,Callback=refresh})
-main:Toggle({Name="Часы",Description="Местное время устройства",Column="right",Id="clock",Default=true,Callback=refresh})
-main:Toggle({Name="Секундомер",Description="Время с момента запуска Astra",Column="right",Id="session",Callback=refresh})
-main:Section("Формат показателей","right")
-local interval=main:Slider({Name="Интервал FPS",Min=.1,Max=2,Default=.5,Step=.1,Suffix=" с",Id="interval"})
-local secondsOn=main:Toggle({Name="Секунды на часах",Id="seconds"})
-main:Toggle({Name="Цветной индикатор",Id="bars",Default=true,Callback=refresh})
+main:Slider({Name="Непрозрачность",Id="opacity",Min=0,Max=100,Default=85,Suffix="%",Callback=refresh})
+main:Slider({Name="Интервал",Id="gap",Min=0,Max=18,Default=4,Suffix=" px",Callback=refresh})
 
+main:Toggle({Name="Индикатор",Description="Цветная метка перед показателями",Continue=true,Id="bars",Default=true,Callback=refresh})
+local function paintBars()
+    local custom=ui.Controls.barColor:Get()
+    for _,item in ipairs({preview,overlay}) do
+        for _,bar in ipairs(item.bars) do
+            bar.BackgroundColor3=ui.Controls.follow:Get() and ui.Controls.accent:Get() or custom
+        end
+    end
+end
+main:Toggle({Name="Цвет меню",Id="follow",Default=true,Callback=paintBars})
+main:ColorPicker({Name="Цвет без привязки",Id="barColor",Default=rgb(248,112,177),Callback=function()
+    paintBars()
+end})
+main:Section("Быстрый доступ")
+local function flip()
+    enabled:Set(not enabled:Get())
+end
+main:Keybind({Name="Показать HUD",Id="key",Default="F",Action=flip})
+main:Button({Name="Положение",Label="Редактор",Primary=false,Callback=function() editor:Select() end})
+
+main:Toggle({Name="Частота кадров",Description="Счётчик производительности",Column="right",Continue=true,Id="fps",Default=true,Callback=refresh})
+local interval=main:Slider({Name="Обновление",Min=.1,Max=2,Default=.5,Step=.1,Suffix=" с",Id="interval"})
+local units=main:Toggle({Name="Подпись FPS",Id="units",Default=true})
+local precision=main:Dropdown({Name="Точность",Id="digits",Options={"Целое","До десятых"}})
+main:Toggle({Name="Часы",Description="Местное время устройства",Column="right",Continue=true,Id="clock",Default=true,Callback=refresh})
+local timeFormat=main:Dropdown({Name="Формат",Id="timeFormat",Options={"24 часа","12 часов"}})
+local secondsOn=main:Toggle({Name="Секунды",Id="seconds"})
+main:Toggle({Name="Секундомер",Description="Отсчёт с момента запуска Astra",Column="right",Continue=true,Id="session",Callback=refresh})
+local hours=main:Toggle({Name="Часы в таймере",Id="hours"})
+local function resetTimer()
+    start=os.clock()
+    ui:Notify("Секундомер","Начат новый отсчёт")
+end
+main:Button({Name="Новый отсчёт",Label="Сбросить",Primary=false,Callback=resetTimer})
+
+keys:Section("Сочетания клавиш")
+keys:Text("RightShift сворачивает окно. Для смены клавиши нажмите на её название, затем нажмите новую клавишу.")
+keys:Button({Name="Клавиша HUD",Label="К виджетам",Primary=false,Callback=function() main:Select() end})
+keys:Section("Действия","right")
+keys:Keybind({Name="Редактор HUD",Id="editKey",Default="F6",Action=function()
+    if not ui.Menu.Visible then ui:Toggle() end
+    editor:Select()
+end})
+keys:Keybind({Name="Сбросить таймер",Id="timerKey",Default="F7",Action=resetTimer})
+keys:Keybind({Name="Профили",Id="profileKey",Default="F8",Action=function()
+    if not ui.Menu.Visible then ui:Toggle() end
+    settings:Select()
+end})
 editor:Section("Позиция виджета")
 editor:Text("Перетащите панель по изображению. Её положение сохранится в профиле. В игре панель тоже можно двигать.")
 editor:Button({Name="По центру",Label="Выровнять",Callback=function()
@@ -986,16 +1105,19 @@ editor:Button({Name="Посмотреть в игре",Label="Свернуть �
 editor:Section("Видимость")
 editor:Text("Включите нужные показатели во вкладке «Виджеты». Клавиша RightShift возвращает меню.")
 editor:Button({Name="Параметры HUD",Label="К виджетам",Primary=false,Callback=function() main:Select() end})
-local start=os.clock()
 local elapsed,frames=0,0
 local function update(rate)
     local seconds=math.floor(os.clock()-start)
     local now=DateTime.now():ToLocalTime()
-    local clock=string.format("%02d:%02d",now.Hour,now.Minute)
+    local half=timeFormat:Get()=="12 часов"
+    local hour=half and (now.Hour+11)%12+1 or now.Hour
+    local clock=string.format("%02d:%02d",hour,now.Minute)
     if secondsOn:Get() then clock..=string.format(":%02d",now.Second) end
+    if half then clock..=now.Hour>=12 and "p" or "a" end
     local timer=string.format("%02d:%02d",math.floor(seconds/60),seconds%60)
+    if hours:Get() then timer=string.format("%02d:%02d:%02d",math.floor(seconds/3600),math.floor(seconds/60)%60,seconds%60) end
     for _,item in ipairs({preview,overlay}) do
-        item.fields[1].Text=rate.." FPS"
+        item.fields[1].Text=rate..(units:Get() and " FPS" or "")
         item.fields[2].Text=clock
         item.fields[3].Text=timer
     end
@@ -1008,13 +1130,13 @@ ui:Connect(game:GetService("RunService").RenderStepped,function(dt)
     elapsed+=dt
     frames+=1
     if elapsed>=interval:Get() then
-        update(tostring(math.round(frames/elapsed)))
+        update(string.format(precision:Get()=="Целое" and "%.0f" or "%.1f",frames/elapsed))
         elapsed,frames=0,0
     end
 end)
 
 style:Section("Цвет интерфейса")
-local accent=style:ColorPicker({Name="Акцент",Id="accent",Accent=true,Inline=true,Callback=function(v) ui:SetAccent(v) end})
+local accent=style:ColorPicker({Name="Акцент",Id="accent",Accent=true,Inline=true,Callback=function(v) ui:SetAccent(v) paintBars() end})
 local palette={rgb(164,116,255),rgb(255,118,154),rgb(255,146,86),rgb(114,178,255),rgb(85,211,184),rgb(218,225,131)}
 local swatches=style:Panel("Палитра",72)
 for i,color in ipairs(palette) do
@@ -1032,12 +1154,17 @@ for i,color in ipairs(palette) do
 end
 style:Section("Материал","right")
 style:Toggle({Name="Движение бликов",Id="motion",Default=true,Callback=function(on) ui:Motion(on) end})
-style:Slider({Name="Яркость шёлка",Id="silk",Min=0,Max=100,Default=84,Suffix="%",Callback=function(v) ui:Silk(v/100) end})
+style:Slider({Name="Яркость шёлка",Id="silk",Min=0,Max=100,Default=94,Suffix="%",Callback=function(v) ui:Silk(v/100) end})
 style:Slider({Name="Размытие игры",Id="blur",Min=0,Max=30,Default=0,Callback=function(v) ui:Blur(v) end})
-style:Section("Уведомления","right")
-local message=style:Input({Name="Текст",Id="message",Default="Профиль обновлён"})
-local duration=style:Slider({Name="Длительность",Id="duration",Min=1,Max=10,Step=.5,Default=3,Suffix=" с"})
-style:Button({Name="Проверка",Label="Показать",Callback=function() ui:Notify("Astra",message:Get(),duration:Get()) end})
+style:Section("Размер окна","right")
+style:Dropdown({Name="Масштаб меню",Id="menuZoom",Options={"100%","90%","115%","130%"},Callback=function(v)
+    ui:Zoom(tonumber(v:match("%d+"))/100)
+end})
+notifications:Section("Уведомления")
+local message=notifications:Input({Name="Текст",Id="message",Default="Профиль обновлён"})
+local duration=notifications:Slider({Name="Длительность",Id="duration",Min=1,Max=10,Step=.5,Default=3,Suffix=" с"})
+notifications:Section("Предпросмотр","right")
+notifications:Button({Name="Проверка",Label="Показать",Callback=function() ui:Notify("Astra",message:Get(),duration:Get()) end})
 
 settings:Section("Локальный профиль")
 local name=settings:Input({Name="Имя файла",Id="filename",Default="silk",Save=false})
@@ -1049,6 +1176,7 @@ settings:Button({Name="Текущие настройки",Label="Сохрани�
 settings:Button({Name="Из файла",Label="Загрузить",Primary=false,Callback=function() report("Загружено",ui:Load(name:Get())) end})
 settings:Text("Латинские буквы, цифры, дефис и подчёркивание. Сохранение заменит файл с тем же именем.")
 settings:Section("Исходные настройки","right")
+ui.AfterImport=function() refresh() paintBars() end
 local defaults=ui:Export()
 settings:Text("Сброс вернёт начальные цвета, клавиши и параметры HUD. Файлы профилей сохранятся.")
 settings:Button({Name="Настройки меню",Label="Сбросить",Primary=false,Callback=function()
