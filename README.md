@@ -1,30 +1,43 @@
-# Astra UI
+# Astra UI 2.0
 
-Библиотека интерфейсов для Roblox на Luau. В демо можно настроить уведомления, выбрать цвет интерфейса и сохранить свой профиль.
+Клиентская библиотека интерфейсов для Roblox на Luau. В демо можно собрать панель с FPS, часами и секундомером, переместить её мышью и сохранить положение в профиле.
 
-## Запуск демо
-
-Вставьте строку в исполнитель с поддержкой `game:HttpGet` и `loadstring`.
+## Запуск
 
 ```lua
 assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/n1xvare/AstraUI/main/AstraDemo.lua")))()
 ```
 
-**RightShift** скрывает и возвращает окно. **F** показывает уведомление. Крестик полностью закрывает демо.
+**RightShift** сворачивает и возвращает меню. **F** включает и выключает HUD. Нажмите на клавишу в разделе управления для переназначения. Крестик завершает работу интерфейса.
 
-Строка запускает код из текущей ветки `main`. Перед запуском проверьте [исходник демо](AstraDemo.lua). Для запуска фиксированной версии замените `main` в URL полным хешем нужного коммита.
+- **Виджеты** управляют содержимым, размером и фоном панели.
+- **Редактор** позволяет перетаскивать HUD по превью. Панель можно двигать и после сворачивания меню.
+- **Оформление** меняет оттенок шёлка, движение бликов, яркость, размытие игровой сцены и уведомления.
+- **Профили** сохраняют настройки локально через `writefile` и `readfile`.
 
-## Подключение библиотеки
+Загрузчик выполняет текущую версию [AstraDemo.lua](AstraDemo.lua) из ветки main. Для закрепления кода укажите полный хеш коммита вместо main в строке запуска. Для текстур нужны `getcustomasset` или `getsynasset`, запись файлов и HTTP. Без этих функций остаётся градиентный фон.
+
+## Собственное окно
 
 ```lua
 local Astra = assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/n1xvare/AstraUI/main/Astra.lua")))()
-local ui = Astra.new({Title="ASTRA", Id="MyMenu"})
-local page = ui:Tab("Главная")
-page:Button({
-    Name="Уведомление",
-    Label="Показать",
-    Callback=function() ui:Notify("Astra UI", "Меню работает", 3) end
+local ui = Astra.new({Title="Astra", Id="MyMenu"})
+local page = ui:Tab("Основное")
+
+local enabled = page:Toggle({
+    Name="Уведомления", Description="Показывать сообщения в углу экрана",
+    Id="enabled", Default=true
 })
+page:Section("Параметры")
+local duration = page:Slider({Name="Длительность", Min=1, Max=10, Default=3, Suffix=" с"})
+page:Button({Name="Проверка", Label="Показать", Callback=function()
+    if enabled:Get() then ui:Notify("Astra", "Меню работает", duration:Get()) end
+end})
+
+page:Section("Оформление", "right")
+page:ColorPicker({Name="Акцент", Inline=true, Accent=true, Callback=function(c)
+    ui:SetAccent(c)
+end})
 ```
 
-[Справочник на русском](README-ru.md) · [Пример интерфейса](Example.lua) · [Автономное демо](AstraDemo.lua)
+[Справочник](README-ru.md) · [Код примера](Example.lua) · [Графика](assets)
