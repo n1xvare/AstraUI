@@ -1,12 +1,12 @@
 # Astra UI 2.1
 
-## Project Vector · отдельное демо
+## Project Exora · отдельное демо
 
 ```lua
-assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/n1xvare/AstraUI/main/Vector.lua")))()
+assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/n1xvare/AstraUI/main/Exora.lua")))()
 ```
 
-Оформление размером 410 × 385 использует фрагменты исходного PNG. Для точного отображения нужны `writefile` и `getcustomasset` либо `getsynasset`. Без них показывается упрощённый интерфейс. Введите только `DEMO` и нажмите **Authenticate** или Enter. Это локальный пример без проверки настоящих лицензий. Введённый текст не сохраняется в файл и не отправляется на сервер. За верхнюю часть можно перетащить окно. **RightShift** скрывает окно, **End** закрывает.
+Все элементы окна создаются в Luau. Единственный графический файл — сгенерированный фон леса. Его загрузка требует writefile и getcustomasset или getsynasset. Введите только `DEMO` и нажмите **Authenticate** или Enter. Это локальный пример без проверки настоящих лицензий. Введённый текст не сохраняется в файл и не отправляется на сервер. За верхнюю часть можно перетащить окно. **RightShift** скрывает окно, **End** закрывает.
 
 ## Библиотека Astra
 
