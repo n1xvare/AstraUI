@@ -24,7 +24,7 @@ local function label(parent,str,x,y,w,h,size,c,bold)
     l.Text=str
     l.TextColor3=c
     l.TextSize=size
-    l.Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham
+    l.Font=bold and Enum.Font.GothamBold or Enum.Font.Roboto
     return l
 end
 local function fade(obj,alpha)
@@ -57,7 +57,7 @@ gui.Destroying:Connect(function()
     dead=true
     for _,c in ipairs(connections) do c:Disconnect() end
 end)
-local width,height=410,385
+local width,height=378,355
 local stage="Login"
 local function tween(obj,seconds,props)
     local t=Tween:Create(obj,TweenInfo.new(seconds,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),props)
@@ -65,10 +65,11 @@ local function tween(obj,seconds,props)
     return t
 end
 local resizing
+local menuZoom=1
 local function fit()
     if resizing then resizing:Cancel() end
     local viewport=gui.AbsoluteSize
-    scale.Scale=math.clamp(math.min(viewport.X/width,viewport.Y/height),.1,1)
+    scale.Scale=math.clamp(math.min(viewport.X/width,viewport.Y/height),.1,stage=="Menu" and menuZoom or 1)
     local corner=stage=="Menu"
     local x=corner and math.max(0,(viewport.X-width*scale.Scale)/2-12) or 0
     local y=corner and -math.max(0,(viewport.Y-height*scale.Scale)/2-12) or 0
@@ -78,7 +79,7 @@ end
 connect(gui:GetPropertyChangedSignal("AbsoluteSize"),fit)
 fit()
 
-local bg=rgb(17,17,21)
+local bg=rgb(18,17,22)
 local function page(name,w,h,clear)
     local p=surface("CanvasGroup",root,name,0,0,w,h)
     p.AnchorPoint=vec(.5,.5)
@@ -92,6 +93,8 @@ local function page(name,w,h,clear)
     return p
 end
 local login=page("Login",410,385,true)
+make("UIScale",login,{Scale=372/404})
+root.Size=px(378,355)
 local loading=page("Loading",200,200)
 local products=page("Products",480,364)
 local details=page("Roblox",480,364)
@@ -111,14 +114,14 @@ local function switch(nextPage)
     root.Size=px(width,height)
     if resizing then resizing:Cancel() end
     local viewport=gui.AbsoluteSize
-    local k=math.clamp(math.min(viewport.X/width,viewport.Y/height),.1,1)
+    local k=math.clamp(math.min(viewport.X/width,viewport.Y/height),.1,stage=="Menu" and menuZoom or 1)
     local limitX,limitY=math.max(0,(viewport.X-width*k)/2),math.max(0,(viewport.Y-height*k)/2)
     local x=math.clamp(root.Position.X.Offset,-limitX,limitX)
     local y=math.clamp(root.Position.Y.Offset,-limitY,limitY)
     if current==menu then x,y=math.max(0,limitX-12),-math.max(0,limitY-12) end
     root.Position=dim(.5,x,.5,y)
-    scale.Scale=k*(current==products and .75 or .94)
-    resizing=tween(scale,.32,{Scale=k})
+    scale.Scale=k*(current==products and .63 or 1)
+    resizing=tween(scale,.36,{Scale=k})
     current.GroupTransparency=1
     current.Visible=true
     tween(current,.23,{GroupTransparency=0})
@@ -158,14 +161,14 @@ task.spawn(function()
     if not ok then warn("[Exora] "..tostring(err)) end
 end)
 local white,blue,grey=rgb(244,245,250),rgb(130,168,236),rgb(187,192,204)
-local title=label(login,"",55,43,300,26,17,white,true)
+local title=label(login,"",55,43,300,26,19,white,true)
 title.RichText=true
-title.Text='Project <font color="#83A8EC">Exora</font>'
+title.Text='Project <font color="#748CCB">Exora</font>'
 label(login,"Script",55,70,300,16,11,grey,false).Name="Subtitle"
-local card=panel(login,"Authentication",55,109,300,174,rgb(10,10,15),14)
+local card=panel(login,"Authentication",60,110,290,160,rgb(10,10,15),14)
 card.BackgroundTransparency=.65
 make("UIStroke",card,{Thickness=1,Color=rgb(209,220,255),Transparency=.949})
-local bar=panel(card,"Header",1,1,298,42,rgb(255,255,255),12)
+local bar=panel(card,"Header",1,1,288,40,rgb(255,255,255),12)
 bar.BackgroundTransparency=.969
 local function segment(container,x,y,w,h,angle,c)
     local f=panel(container,"Line",x,y,w,h,c,1)
@@ -179,10 +182,10 @@ local function key(container,x,y,c)
     segment(icon,1,10,4,2,45,c)
     segment(icon,4,8,3,2,45,c)
 end
-key(card,18,15,blue)
-label(card,"Authentication",38,11,147,21,11,white,true).TextXAlignment=Enum.TextXAlignment.Left
+key(card,17,14,blue)
+label(card,"Authentication",36,10,145,21,11,white,true).TextXAlignment=Enum.TextXAlignment.Left
 local green=rgb(116,224,143)
-local badge=panel(card,"Badge",223,13,61,17,rgb(38,105,54),9)
+local badge=panel(card,"Badge",216,12,60,17,rgb(38,105,54),9)
 badge.BackgroundTransparency=.63
 local shield=panel(badge,"Shield",8,3,11,12)
 segment(shield,0,1,6,2,-20,green)
@@ -192,37 +195,47 @@ segment(shield,9,2,2,6,0,green)
 segment(shield,0,8,7,2,37,green)
 segment(shield,4,8,7,2,-37,green)
 label(badge,"Secure",20,0,37,17,9,green,true)
-key(card,21,56,grey)
-label(card,"License Key",40,53,140,19,10,grey,false).TextXAlignment=Enum.TextXAlignment.Left
+key(card,21,55,grey)
+label(card,"License Key",40,51,140,19,10,grey,false).TextXAlignment=Enum.TextXAlignment.Left
 -- Layered translucent edges let the trees remain visible through the field.
 for i=6,0,-1 do
     local edge=i*2
-    local mist=panel(card,"Mist",17-edge,75-i,266+2*edge,38+2*i,rgb(29,53,76),9+i)
-    mist.BackgroundTransparency=.927
+    local mist=panel(card,"Mist",12-edge,72-i,266+2*edge,40+2*i,rgb(29,53,76),9+i)
+    mist.BackgroundTransparency=.888
     make("UIGradient",mist,{Transparency=NumberSequence.new({
-        NumberSequenceKeypoint.new(0,.18),NumberSequenceKeypoint.new(.38,.58),
-        NumberSequenceKeypoint.new(.65,.59),NumberSequenceKeypoint.new(1,.2)})})
+        NumberSequenceKeypoint.new(0,.18),NumberSequenceKeypoint.new(.38,.45),
+        NumberSequenceKeypoint.new(.65,.44),NumberSequenceKeypoint.new(1,.2)})})
 end
-local submit=panel(card,"Submit",22,127,256,34,rgb(54,68,108),17)
+local function bloom(parent,x,y,w,h)
+    local glow=panel(parent,"Bloom",x,y,w,h)
+    for j=1,9 do
+        local p=panel(glow,"Halo",-j*6,-j*4,w+j*12,h+j*8,rgb(87,131,235),12+j*4)
+        p.BackgroundTransparency=.974+j*.002
+    end
+    return glow
+end
+local halo=bloom(card,18,120,254,33)
+halo.Visible=false
+local submit=panel(card,"Submit",18,120,254,33,rgb(54,68,108),17)
 submit.BackgroundTransparency=.5
 make("UIStroke",submit,{Color=blue,Transparency=.91})
 local rng=Random.new(819)
-for i=1,68 do
+for i=1,98 do
     local x=i<=49 and rng:NextInteger(46,145) or rng:NextInteger(15,285)
-    local y=rng:NextInteger(116,155)
-    if x<115 or x>185 or y<137 then
+    local y=rng:NextInteger(112,149)
+    if x<115 or x>185 or y<130 then
         local d=i%5==0 and 2 or 1
         local dust=panel(card,"Dust",x,y,d,d,rgb(163,194,249),1)
-        local opacity=rng:NextNumber(.64,.91)
+        local opacity=rng:NextNumber(.36,.79)
         dust.BackgroundTransparency=opacity
         Tween:Create(dust,TweenInfo.new(rng:NextNumber(1.6,3.8),Enum.EasingStyle.Sine,
             Enum.EasingDirection.InOut,-1,true),{
             Position=px(x+2,y-rng:NextInteger(3,8)),BackgroundTransparency=.97}):Play()
     end
 end
-label(submit,"Authenticate",0,0,256,34,11,rgb(188,198,219),true)
+label(submit,"Authenticate",0,0,254,33,11,rgb(225,231,247),false)
 
-local input=surface("TextBox",login,"LicenseKey",72,184,266,38)
+local input=surface("TextBox",login,"LicenseKey",72,182,266,40)
 input.Text=""
 input.ClearTextOnFocus=false
 input.TextSize=14
@@ -232,10 +245,10 @@ input.MultiLine=false
 input.ClipsDescendants=true
 make("UICorner",input,{CornerRadius=UDim.new(0,8)})
 local border=make("UIStroke",input,{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=blue,Transparency=1})
-local mask=label(login,"",82,184,246,38,14,white,false)
+local mask=label(login,"",82,182,246,40,14,white,false)
 mask.TextXAlignment=Enum.TextXAlignment.Left
 mask.TextTruncate=Enum.TextTruncate.AtEnd
-local button=surface("TextButton",login,"Authenticate",77,236,256,34)
+local button=surface("TextButton",login,"Authenticate",78,230,254,33)
 button.Text=""
 button.AutoButtonColor=false
 button.BackgroundColor3=rgb(117,149,235)
@@ -243,7 +256,10 @@ make("UICorner",button,{CornerRadius=UDim.new(0,16)})
 local notice=panel(login,"Notice",77,315,256,34,rgb(28,78,45),8)
 notice.Visible=false
 local stripe=panel(notice,"Stripe",0,4,3,26,green,2)
-local noticeLabel=label(notice,"",14,0,236,34,11,white,true)
+local statusDot=panel(notice,"Result",13,11,12,12,green,6)
+segment(statusDot,2,6,4,2,45,rgb(21,75,40))
+segment(statusDot,4,5,7,2,-44,rgb(21,75,40))
+local noticeLabel=label(notice,"",32,0,217,34,9,white,false)
 noticeLabel.TextXAlignment=Enum.TextXAlignment.Left
 local function action(parent,name,x,y,w,h,caption,color)
     local b=surface("TextButton",parent,name,x,y,w,h)
@@ -276,7 +292,28 @@ local function delay(seconds)
 end
 -- Timed visual states only. DEMO is local and never sent anywhere.
 local function sequence(steps,finish)
+    -- The backdrop stays opaque as the panel contracts around the spinner.
+    local fromLogin=current==login
+    drag=nil
+    local shell=panel(root,"Transition",0,0,fromLogin and 372 or 480,fromLogin and 333 or 364,bg,16)
+    shell.AnchorPoint=vec(.5,.5)
+    shell.Position=dim(.5,0,.5,0)
+    if fromLogin then
+        local trees=surface("ImageLabel",shell,"Trees",0,0,0,0)
+        trees.Size=dim(1,0,1,0)
+        trees.Image=photo.Image
+        trees.ScaleType=Enum.ScaleType.Crop
+        trees.ImageTransparency=.53
+        make("UICorner",trees,{CornerRadius=UDim.new(0,16)})
+        tween(trees,.42,{ImageTransparency=1})
+    end
+    current.Visible=false
+    tween(shell,.31,{Size=px(200,200)})
+    if not delay(.28) then return end
     switch(loading)
+    loading.GroupTransparency=0
+    shell:Destroy()
+    stroke.Transparency=0
     spin:Play()
     for _,step in ipairs(steps) do
         message.Text=step[1]
@@ -286,7 +323,7 @@ local function sequence(steps,finish)
         tween(message,.15,{TextTransparency=1})
         if not delay(.15) then return end
     end
-    tween(loading,.2,{GroupTransparency=1})
+    tween(stroke,.2,{Transparency=1})
     if not delay(.23) then return end
     spin:Pause()
     finish()
@@ -294,13 +331,19 @@ end
 local title2=label(products,"",0,22,480,28,17,white,true)
 title2.RichText=true
 title2.Text=title.Text
-label(products,"Select a product to get started",0,48,480,16,10,grey,false)
+local subtitle=label(products,"Select a product to get started",0,48,480,16,11,grey,false)
 local catalog=panel(products,"Catalog",10,82,460,230,rgb(18,18,23),12)
 rim(catalog,white,.95)
 local catalogBar=panel(catalog,"Bar",0,0,460,36,rgb(24,24,30),9)
-label(catalogBar,"Products",16,0,120,36,11,white,true).TextXAlignment=Enum.TextXAlignment.Left
-panel(catalogBar,"Status",379,10,69,16,rgb(32,40,62),7)
-label(catalogBar,"1 available",379,10,69,16,9,blue,true)
+label(catalogBar,"Products",32,0,120,36,10,white,true).TextXAlignment=Enum.TextXAlignment.Left
+local gamepad=panel(catalogBar,"Gamepad",13,14,12,7,blue,3)
+segment(gamepad,2,3,4,1,0,bg)
+segment(gamepad,3,2,1,3,0,bg)
+panel(gamepad,"Dot",8,2,2,2,bg,1)
+segment(gamepad,0,4,3,5,16,blue)
+segment(gamepad,9,4,3,5,-16,blue)
+panel(catalogBar,"Status",398,11,50,14,rgb(32,40,62),7)
+label(catalogBar,"1 available",398,11,50,14,8,blue,false)
 local covers={}
 local function cover(parent,index,x,y,w,h,r)
     local image=surface("ImageLabel",parent,"Cover",x,y,w,h)
@@ -339,21 +382,37 @@ local function populate()
     if not dead then for _,image in ipairs(covers) do image.Image=url end end
 end
 local roblox
+local entries={}
 for i,name in ipairs({"Roblox","Rust","Fortnite"}) do
-    local x=69+(i-1)*111
-    local img=cover(catalog,i,x,48,100,132,7)
-    local tint=panel(img,"Tint",0,0,100,132,rgb(5,6,11),7)
-    tint.BackgroundTransparency=i==1 and .92 or .37
-    label(img,string.upper(name),0,7,100,22,15,i==1 and white or grey,true)
-    label(catalog,name,x+3,182,95,18,10,i==1 and white or grey,true).TextXAlignment=Enum.TextXAlignment.Left
-    local tag=panel(catalog,"Tag",x+3,201,61,16,i==1 and rgb(30,38,59) or rgb(24,24,30),6)
-    label(tag,i==1 and "Demo" or "Locked",0,0,61,16,9,i==1 and blue or grey,true)
+    local x=69+(i-1)*107
+    local tile=panel(catalog,"Tile"..i,x,48,100,174)
+    entries[i]={frame=tile,x=x}
+    local img=cover(tile,i,0,0,100,132,6)
+    local shade=panel(img,"Shade",0,0,100,132,rgb(6,6,11),6)
+    make("UIGradient",shade,{Rotation=90,Transparency=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,.22),NumberSequenceKeypoint.new(.41,.88),
+        NumberSequenceKeypoint.new(.72,.96),NumberSequenceKeypoint.new(1,.45)})})
+    local word=label(img,string.upper(name),0,i==2 and 102 or 6,100,24,i==1 and 17 or 18,white,true)
+    word.Font=Enum.Font.GothamBlack
+    word.TextStrokeTransparency=.64
+    if i==1 then word.Rotation=3 end
+    local tint=panel(img,"Tint",0,0,100,132,rgb(6,6,11),6)
+    tint.BackgroundTransparency=i==1 and 1 or .36
+    label(tile,name,4,134,95,18,10,i==1 and white or grey,true).TextXAlignment=Enum.TextXAlignment.Left
+    local tag=panel(tile,"Tag",3,154,i==1 and 61 or 42,16,i==1 and rgb(28,34,52) or rgb(24,24,30),6)
+    label(tag,i==1 and "Demo" or "Locked",0,0,i==1 and 61 or 42,16,9,i==1 and blue or grey,false)
     if i==1 then
-        roblox=action(catalog,"SelectRoblox",x,48,100,170,"")
-        local hover=rim(img,blue,.92)
-        roblox.MouseEnter:Connect(function() tween(hover,.14,{Transparency=.08}) fade(tint,.65) end)
-        roblox.MouseLeave:Connect(function() tween(hover,.14,{Transparency=.92}) fade(tint,.92) end)
-        label(img,"▶",30,43,40,46,19,white,true)
+        roblox=action(tile,"SelectRoblox",0,0,100,171,"")
+        local play=label(img,"▶",30,43,40,46,16,white,true)
+        play.TextTransparency=1
+        local function highlight(active)
+            fade(tint,active and .25 or 1)
+            tween(img,.17,{Position=px(0,active and -2 or 0)})
+            tween(play,.15,{TextTransparency=active and 0 or 1})
+        end
+        roblox.MouseEnter:Connect(function() highlight(true) end)
+        roblox.MouseLeave:Connect(function() highlight(false) end)
+        entries[i].reset=function() highlight(false) end
     else
         rim(panel(img,"Loop",45,59,10,12,nil,5),grey,.12).Thickness=2
         panel(img,"Lock",43,65,14,10,grey,2)
@@ -362,28 +421,37 @@ for i,name in ipairs({"Roblox","Rust","Fortnite"}) do
 end
 local back=action(details,"Back",8,9,64,30,"‹  Back")
 back.TextColor3=grey
-rim(cover(details,1,214,25,52,52,26),blue,.4)
-label(details,"Roblox",0,85,480,24,17,white,true)
-label(details,"Demo",0,109,480,16,10,blue,true)
+local identity=panel(details,"Identity",0,0,480,132)
+rim(cover(identity,1,216,24,48,48,24),blue,.4)
+label(identity,"Roblox",0,83,480,24,17,white,true)
+panel(identity,"Access",212,109,56,15,rgb(25,30,45),6)
+label(identity,"Demo",0,109,480,15,9,blue,false)
+local stats={}
 local function stat(x,name,value,c)
-    local item=panel(details,name,x,143,177,58,rgb(15,15,19),6)
+    local item=panel(details,name,x,140,156,58,rgb(15,15,19),6)
+    table.insert(stats,{frame=item,x=x})
     panel(item,"Line",0,6,2,46,c,1)
-    label(item,name,13,5,152,22,11,grey,true).TextXAlignment=Enum.TextXAlignment.Left
-    local l=label(item,value,13,27,152,22,11,c,true)
+    label(item,name,12,5,140,22,11,grey,true).TextXAlignment=Enum.TextXAlignment.Left
+    local l=label(item,value,12,27,140,22,10,c,true)
     l.TextXAlignment=Enum.TextXAlignment.Left
     return l
 end
-stat(55,"Status","Ready",green)
-local last=stat(248,"Last Launch","—",blue)
-local launch=action(details,"Launch",122,230,236,28,"▶   Launch",rgb(85,124,210))
+stat(44,"▶  Status","Ready",green)
+local last=stat(289,"Last Launch","—",blue)
+last.TextColor3=grey
+bloom(details,122,230,236,26)
+local launch=action(details,"Launch",122,230,236,26,"▶   Launch",rgb(85,124,210))
 launch.MouseEnter:Connect(function() tween(launch,.16,{BackgroundColor3=rgb(111,154,249)}) end)
 launch.MouseLeave:Connect(function() tween(launch,.16,{BackgroundColor3=rgb(85,124,210)}) end)
-for i=1,42 do
-    local x,y=rng:NextInteger(98,244),rng:NextInteger(201,229)
-    local dot=panel(details,"Particle",x,y,2,2,blue,1)
-    dot.BackgroundTransparency=.55
+launch.TextSize=10
+launch.Font=Enum.Font.Roboto
+for i=1,138 do
+    local x,y=rng:NextInteger(55,319),rng:NextInteger(194,237)
+    local d=i%5==0 and 2 or 1
+    local dot=panel(details,"Particle",x,y,d,d,blue,1)
+    dot.BackgroundTransparency=rng:NextNumber(.28,.59)
     Tween:Create(dot,TweenInfo.new(rng:NextNumber(.8,2),Enum.EasingStyle.Sine,
-        Enum.EasingDirection.InOut,-1,true),{Position=px(x+7,y-14),BackgroundTransparency=1}):Play()
+        Enum.EasingDirection.InOut,-1,true),{Position=px(x+7,y-28),BackgroundTransparency=1}):Play()
 end
 task.spawn(function()
     local ok,err=pcall(populate)
@@ -394,15 +462,20 @@ end)
 local cyan=rgb(111,197,206)
 menu.BackgroundColor3=rgb(12,12,13)
 menu:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,5)
-local brand=label(menu,"Project Exora",16,0,170,28,11,white,true)
+local brand=label(menu,"Project Exora",12,0,170,27,10,white,false)
 brand.TextXAlignment=Enum.TextXAlignment.Left
 local returnBtn=action(menu,"Return",431,2,91,25,"‹  Products")
 returnBtn.TextColor3=grey
+returnBtn.TextSize=10
+returnBtn.Font=Enum.Font.Roboto
+panel(menu,"Rule",0,26,534,1,rgb(23,23,25))
+panel(menu,"Rule",0,53,534,1,rgb(23,23,25))
 local tabs={}
 local flags={FPS=true,Clock=true}
-local hud=panel(gui,"Overlay",18,18,163,31,rgb(13,15,18),5)
+local sessionStart=os.clock()
+local hud=panel(gui,"Overlay",18,18,226,31,rgb(13,15,18),5)
 hud.Visible=false
-local hudText=label(hud,"",0,0,163,31,12,cyan,true)
+local hudText=label(hud,"",0,0,226,31,12,cyan,true)
 local elapsed,frames=0,0
 connect(game:GetService("RunService").RenderStepped,function(dt)
     elapsed+=dt
@@ -412,68 +485,158 @@ connect(game:GetService("RunService").RenderStepped,function(dt)
     if flags.FPS then table.insert(parts,math.round(frames/elapsed).." FPS") end
     if flags.Clock then
         local now=DateTime.now():ToLocalTime()
-        table.insert(parts,string.format("%02d:%02d",now.Hour,now.Minute))
+        table.insert(parts,string.format(flags.Seconds and "%02d:%02d:%02d" or "%02d:%02d",now.Hour,now.Minute,now.Second))
+    end
+    if flags.Timer then
+        local secs=math.floor(os.clock()-sessionStart)
+        table.insert(parts,string.format("%02d:%02d",math.floor(secs/60),secs%60))
     end
     elapsed,frames=0,0
     hudText.Text=table.concat(parts,"    ")
     hud.Visible=stage=="Menu" and flags.HUD==true and #parts>0
 end)
+local shortcuts=panel(gui,"Shortcuts",0,5,90,32,rgb(13,13,15),5)
+shortcuts.AnchorPoint=vec(.5,0)
+shortcuts.Position=dim(.5,0,0,4)
+shortcuts.Visible=false
+local function syncShortcuts()
+    shortcuts.Visible=stage=="Menu" and root.Visible and gui.AbsoluteSize.X>1220
+end
+connect(gui:GetAttributeChangedSignal("Stage"),syncShortcuts)
+connect(root:GetPropertyChangedSignal("Visible"),syncShortcuts)
+connect(gui:GetPropertyChangedSignal("AbsoluteSize"),syncShortcuts)
 local function selectTab(index)
     for i,t in ipairs(tabs) do
-        t.page.Visible=i==index
-        t.bar.Visible=i==index
-        t.button.TextColor3=i==index and cyan or rgb(123,125,131)
+        local on=i==index
+        t.page.Visible=on
+        t.bar.Visible=on
+        local color=on and cyan or rgb(101,101,105)
+        t.caption.TextColor3=color
+        for _,part in ipairs(t.icon) do part.BackgroundColor3=color end
     end
 end
-for index,name in ipairs({"HUD","VISUALS","CLOCK","SETTINGS"}) do
-    local x=10+(index-1)*103
-    local b=action(menu,name,x,28,99,29,name)
-    local bar=panel(menu,"Marker",x,27,98,1,cyan)
-    local pane=panel(menu,name.."Page",10,61,514,380,rgb(11,11,12),4)
-    rim(pane,white,.95)
-    local section=panel(pane,"Section",7,6,500,23,rgb(17,24,26),2)
-    make("UIGradient",section,{Transparency=NumberSequence.new(0,1)})
-    panel(section,"Stripe",0,2,1,19,cyan)
-    label(section,name,10,0,230,23,10,cyan,true).TextXAlignment=Enum.TextXAlignment.Left
-    tabs[index]={page=pane,bar=bar,button=b}
+local names={"Hud","Visuals","Clock","Session","Layout","Settings"}
+local function glyph(button,index)
+    local items={}
+    local function line(x,y,w,h,a)
+        local p=panel(button,"Stroke",x+12,y+8,w,h,grey,1)
+        p.Rotation=a or 0
+        table.insert(items,p)
+    end
+    if index==1 or index==3 or index==6 then
+        for j=0,9 do
+            local a=j*math.pi/5
+            line(4+math.cos(a)*4,5+math.sin(a)*4,3,1,90+j*36)
+        end
+        if index==3 then line(5,2,1,4) line(5,5,3,1,30)
+        elseif index==6 then line(4,4,3,3)
+        else line(5,0,1,3) line(0,5,3,1) line(8,5,3,1) line(5,8,1,3) end
+    elseif index==2 then
+        line(0,3,6,1,-35) line(5,3,6,1,35)
+        line(0,7,6,1,35) line(5,7,6,1,-35) line(4,4,3,3)
+    elseif index==4 then
+        line(1,5,2,5) line(5,1,2,9) line(9,3,2,7)
+    else
+        line(0,1,11,1) line(0,9,11,1) line(0,1,1,9) line(10,1,1,9)
+        line(4,1,1,8) line(4,5,7,1)
+    end
+    return items
+end
+for index,name in ipairs(names) do
+    local x=5+(index-1)*83
+    local b=action(menu,name,x,27,82,26,"")
+    local caption=label(b,name:upper(),28,0,54,26,9,grey,true)
+    caption.TextXAlignment=Enum.TextXAlignment.Left
+    local bar=panel(menu,"Marker",x,26,82,1,cyan)
+    local pane=panel(menu,name.."Page",9,59,516,383,rgb(11,11,12),3)
+    rim(pane,white,.96)
+    local section=panel(pane,"Section",6,6,504,19,rgb(16,25,26),2)
+    make("UIGradient",section,{Transparency=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.66,1),NumberSequenceKeypoint.new(1,1)})})
+    panel(section,"Stripe",0,1,1,17,cyan)
+    label(section,index==1 and "HUD" or name,8,0,230,19,10,cyan,false).TextXAlignment=Enum.TextXAlignment.Left
+    tabs[index]={page=pane,bar=bar,caption=caption,icon=glyph(b,index)}
     b.Activated:Connect(function() selectTab(index) end)
 end
+for i,target in ipairs({1,4,6}) do
+    local jump=action(shortcuts,"Go"..target,1+(i-1)*29,3,29,26,"")
+    local parts=glyph(jump,target)
+    for _,part in ipairs(parts) do
+        part.Position=px(part.Position.X.Offset-3,part.Position.Y.Offset)
+        part.BackgroundColor3=rgb(129,131,138)
+    end
+    jump.Activated:Connect(function() selectTab(target) end)
+    jump.MouseEnter:Connect(function()
+        for _,part in ipairs(parts) do part.BackgroundColor3=cyan end
+    end)
+    jump.MouseLeave:Connect(function()
+        for _,part in ipairs(parts) do part.BackgroundColor3=rgb(129,131,138) end
+    end)
+end
 local function option(index,row,key,text,change)
-    local box=action(tabs[index].page,key,14,34+row*29,480,26,"")
-    local check=panel(box,"Check",0,7,12,12,rgb(33,33,37),2)
-    local mark=panel(check,"Mark",2,2,8,8,cyan,1)
+    local box=action(tabs[index].page,key,9,28+row*23,498,21,"")
+    local check=panel(box,"Check",0,6,10,10,rgb(25,25,27),2)
+    rim(check,white,.94)
+    local mark=panel(check,"Mark",2,2,6,6,cyan,1)
     mark.Visible=flags[key]==true
-    label(box,text,20,0,410,26,11,grey,false).TextXAlignment=Enum.TextXAlignment.Left
-    box.Activated:Connect(function()
+    label(box,text,16,0,410,21,10,rgb(160,160,166),false).TextXAlignment=Enum.TextXAlignment.Left
+    local function flip()
         flags[key]=not flags[key]
         mark.Visible=flags[key]
         if change then change(flags[key]) end
-    end)
+    end
+    box.Activated:Connect(flip)
+    return flip
 end
-option(1,0,"HUD","Enable HUD")
-option(1,1,"FPS","Show frame rate")
+local toggleHUD=option(1,0,"HUD","Enable HUD")
+local shortcut=panel(tabs[1].page,"Shortcut",489,31,17,15,rgb(21,21,24),3)
+label(shortcut,"H",0,0,17,15,9,grey,false)
 option(2,0,"Light","White text",function(on) hudText.TextColor3=on and white or cyan end)
 option(2,1,"Clear","Transparent panel",function(on) hud.BackgroundTransparency=on and 1 or 0 end)
 option(3,0,"Clock","Show local time")
-option(4,0,"Right","Align HUD right",function(on) hud.Position=on and dim(1,-181,0,18) or px(18,18) end)
-label(tabs[4].page,"RightShift   Toggle menu       End   Close Exora",15,72,435,20,11,grey,false).TextXAlignment=Enum.TextXAlignment.Left
+option(3,1,"Seconds","Include seconds")
+option(4,0,"FPS","Show frame rate")
+option(4,1,"Timer","Show session time")
+option(5,0,"Right","Align HUD right",function(on) hud.Position=on and dim(1,-244,0,18) or px(18,18) end)
+option(6,0,"Compact","Compact menu",function(on)
+    menuZoom=on and .85 or 1
+    fit()
+end)
+label(tabs[6].page,"H   HUD      RightShift   Toggle menu       End   Close Exora",9,55,435,20,10,grey,false).TextXAlignment=Enum.TextXAlignment.Left
 selectTab(1)
 
 local busy=false
 local function showProducts()
     switch(products)
-    catalog.Rotation=-9
-    catalog.Position=px(10,292)
-    tween(catalog,.52,{Position=px(10,82),Rotation=0})
+    title2.Position=px(0,-27)
+    subtitle.Position=px(0,-2)
+    tween(title2,.4,{Position=px(0,22)})
+    tween(subtitle,.4,{Position=px(0,48)})
+    catalog.Position=px(10,303)
+    catalogBar.Rotation=-13
+    tween(catalog,.48,{Position=px(10,82)})
+    tween(catalogBar,.56,{Rotation=0})
+    for i,entry in ipairs(entries) do
+        if entry.reset then entry.reset() end
+        entry.frame.Position=px(entry.x,48+12*i)
+        tween(entry.frame,.43+.038*i,{Position=px(entry.x,48)})
+    end
     busy=false
 end
 local function chooseRoblox()
     if stage~="Products" or busy then return end
     switch(details)
+    identity.Position=px(0,-72)
+    tween(identity,.4,{Position=px(0,0)})
+    for i,stat in ipairs(stats) do
+        stat.frame.Position=px(stat.x+(i==1 and -205 or 205),140)
+        tween(stat.frame,.48,{Position=px(stat.x,140)})
+    end
 end
 local function goBack()
     if busy then return end
     hud.Visible=false
+    root.Position=dim(.5,0,.5,0)
     showProducts()
 end
 local function startLaunch()
@@ -499,6 +662,7 @@ input:GetPropertyChangedSignal("Text"):Connect(function()
     if busy then return end
     notice.Visible=false
     showMask()
+    halo.Visible=input.Text~=""
     fade(button,input.Text~="" and .39 or 1)
 end)
 input.Focused:Connect(function()
@@ -512,6 +676,7 @@ local function submitDemo()
     busy=true
     input.Text=""
     showMask()
+    statusDot.Visible=valid
     stripe.BackgroundColor3=valid and green or rgb(247,133,115)
     notice.BackgroundColor3=valid and rgb(26,72,39) or rgb(81,40,44)
     noticeLabel.Text=valid and "Authentication successful" or "Local preview  ·  Enter DEMO"
@@ -520,10 +685,10 @@ local function submitDemo()
     tween(notice,.2,{Position=px(77,315)})
     if not valid then busy=false fade(button,1) return end
     input.TextEditable=false
-    fade(button,.24)
+    halo.Visible=false
+    fade(button,1)
     if not delay(1.18) then return end
-    tween(login,.22,{GroupTransparency=1})
-    if not delay(.23) then return end
+
     sequence({{"Connecting to server...",1.12},{"Checking credentials...",1.43},
         {"Authentication complete",.75},{"",.58}},showProducts)
 end
@@ -533,8 +698,8 @@ input.FocusLost:Connect(function(enter)
     showMask()
     if enter then submitDemo() end
 end)
-button.MouseEnter:Connect(function() if not busy then fade(button,.56) end end)
-button.MouseLeave:Connect(function() if not busy then fade(button,input.Text~="" and .39 or 1) end end)
+button.MouseEnter:Connect(function() if not busy then halo.Visible=true fade(button,.22) end end)
+button.MouseLeave:Connect(function() if not busy then halo.Visible=input.Text~="" fade(button,input.Text~="" and .39 or 1) end end)
 button.Activated:Connect(submitDemo)
 local function draggable(parent,x,w,h)
     local header=panel(parent,"DragRegion",x,0,w,h)
@@ -561,7 +726,9 @@ end)
 connect(UIS.InputEnded,function(i) if drag and drag.input==i then drag=nil end end)
 connect(UIS.InputBegan,function(i,processed)
     if processed or UIS:GetFocusedTextBox() then return end
-    if i.KeyCode==Enum.KeyCode.RightShift then
+    if i.KeyCode==Enum.KeyCode.H and stage=="Menu" then
+        toggleHUD()
+    elseif i.KeyCode==Enum.KeyCode.RightShift then
         drag=nil
         root.Visible=not root.Visible
     elseif i.KeyCode==Enum.KeyCode.End then
